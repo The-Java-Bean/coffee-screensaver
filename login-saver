@@ -1,0 +1,24 @@
+#!/bin/bash
+# Console login prompt that shows a screensaver after IDLE seconds without input.
+# Started by agetty (--skip-login --login-program); hands the username to /bin/login.
+IDLE=60
+SAVER=/usr/local/lib/login-saver/coffee.py
+
+while true; do
+    clear
+    /usr/sbin/agetty --show-issue 2>/dev/null
+    printf '%s login: ' "$(hostname)"
+    read -r -t "$IDLE" name
+    status=$?
+    if (( status > 128 )); then          # timed out: run screensaver until a key
+        /usr/bin/python3 -I "$SAVER" || sleep 1
+        continue
+    elif (( status != 0 )); then         # EOF / hangup: let systemd restart us
+        exit 0
+    fi
+    [[ -z $name ]] && continue
+    if [[ $name =~ ^[A-Za-z_][A-Za-z0-9_.-]*\$?$ ]]; then
+        exec /bin/login -- "$name"
+    fi
+    echo; echo "Login incorrect"; sleep 2
+done
