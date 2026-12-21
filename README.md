@@ -31,7 +31,7 @@ works on a bare `TERM=linux` tty. Any key exits.
 | File | What it does |
 |---|---|
 | `coffee.py` | The screensaver (Python 3 + curses, no dependencies) |
-| `login-saver` | Console login prompt that launches the screensaver after 60 s idle, then hands the username to `/bin/login` |
+| `login-saver` | Console login prompt that launches the screensaver after 60 s idle, then hands the username to `/bin/login`. Also dims the backlight (see below) |
 | `systemd/screensaver.conf` | Drop-in for `getty@tty1.service` that runs `login-saver` instead of the normal login prompt |
 | `preview.py` | Prints frames as plain text, for tweaking without a console |
 | `install.sh` | Copies everything into place (needs root) |
@@ -43,6 +43,15 @@ sudo ./install.sh
 ```
 
 The new saver starts the next time tty1 sits idle at the login prompt for 60 seconds.
+
+## Backlight dimming
+
+After an hour with no input, `login-saver` dims the screen to 10%. The first key
+brings back the brightness that was set before. It writes
+`/sys/class/backlight/amdgpu_bl1` directly, so the saved boot brightness is left
+alone. If tty1 is stopped while the screen is dimmed (on shutdown, for example),
+it restores the brightness first, so systemd-backlight never saves 10% as the
+boot level. Change `DIM_AFTER`, `DIM_PCT` and `BL` at the top of `login-saver`.
 
 ## Try it
 
