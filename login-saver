@@ -4,39 +4,6 @@
 IDLE=60
 SAVER=/usr/local/lib/login-saver/coffee.py
 
-# Dim the backlight to DIM_PCT once there has been no input for DIM_AFTER seconds
-# (counted from the last keypress, so the saver's first IDLE seconds are included).
-# The level in place before dimming comes back on the next key. Writes sysfs only,
-# so the saved level (`backlight -N`, systemd-backlight) is never touched.
-DIM_AFTER=3600
-DIM_PCT=10
-BL=/sys/class/backlight/amdgpu_bl1
-DIMPID= SAVED= DIMRAW=
-
-dim_start() {
-    [[ -w $BL/brightness ]] || return 0
-    local max; max=$(<"$BL/max_brightness")
-    SAVED=$(<"$BL/brightness")
-    DIMRAW=$(( (DIM_PCT * max + 50) / 100 ))
-    (( SAVED > DIMRAW )) || { SAVED=; return 0; }   # already at or below 10%
-    ( sleep $(( DIM_AFTER - IDLE )) && echo "$DIMRAW" > "$BL/brightness" ) &
-    DIMPID=$!
-}
-
-dim_stop() {
-    if [[ -n $DIMPID ]]; then
-        pkill -P "$DIMPID" 2>/dev/null; kill "$DIMPID" 2>/dev/null; wait "$DIMPID" 2>/dev/null
-    fi
-    # Restore only if it is still at our dim level (someone may have changed it meanwhile).
-    if [[ -n $SAVED && $(<"$BL/brightness") == "$DIMRAW" ]]; then
-        echo "$SAVED" > "$BL/brightness"
-    fi
-    DIMPID= SAVED=
-}
-
-# On shutdown/hangup, undim first so systemd-backlight doesn't save 10% as the boot level.
-trap 'dim_stop; exit 0' TERM HUP
-
 while true; do
     clear
     /usr/sbin/agetty --show-issue 2>/dev/null
@@ -44,9 +11,7 @@ while true; do
     read -r -t "$IDLE" name
     status=$?
     if (( status > 128 )); then          # timed out: run screensaver until a key
-        dim_start
         /usr/bin/python3 -I "$SAVER" || sleep 1
-        dim_stop
         continue
     elif (( status != 0 )); then         # EOF / hangup: let systemd restart us
         exit 0
