@@ -1,8 +1,8 @@
-# coffee-screensaver-z13
+# coffee-screensaver (Z13 branch)
 
-Device-specific fork of [coffee-screensaver](https://github.com/The-Java-Bean/coffee-screensaver)
-for the ASUS ROG Flow Z13 (Strix Halo). It adds backlight dimming; everything else
-is the same. On any other machine, use the main repo.
+Device-specific branch for the ASUS ROG Flow Z13 (Strix Halo). It adds backlight
+dimming; everything else is the same. On any other machine, use the
+[`main` branch](https://github.com/The-Java-Bean/coffee-screensaver).
 
 A calm screensaver for the Linux text console: a steaming cup of coffee on a
 saucer, with slow curling steam and a quiet clock underneath. Lazy Sunday vibes.
@@ -64,9 +64,8 @@ python3 coffee.py                        # in any terminal; press a key to quit
 python3 preview.py coffee.py 46 120 0 4  # rows, cols, then times in seconds
 ```
 
-## Updating from the main repo
+## Updating from main
 
 ```sh
-git remote add upstream https://github.com/The-Java-Bean/coffee-screensaver.git  # once
-git fetch upstream && git merge upstream/main
+git fetch origin && git merge origin/main
 ```
